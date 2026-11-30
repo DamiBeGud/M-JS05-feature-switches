@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ba-main-m-js05-r1
+  namespace: deployflow-test
+  labels: &id001
+    app.kubernetes.io/name: ba-main-m-js05-r1
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: 423e0309-f0c4-4dc0-a359-eff405eca7b5
+spec:
+  type: ClusterIP
+  selector: *id001
+  ports:
+  - name: http
+    port: 3205
+    targetPort: http
