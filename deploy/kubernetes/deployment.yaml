@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ba-main-m-js05-r1
+  namespace: deployflow-test
+  labels: &id001
+    app.kubernetes.io/name: ba-main-m-js05-r1
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: 423e0309-f0c4-4dc0-a359-eff405eca7b5
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  template:
+    metadata:
+      labels: *id001
+      annotations:
+        deployflow.io/config-sha256: ac3f822ca8c66f649b693aa4eb3972b6416b28188568be8fa09fb6846f81629f
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: ba-main-m-js05-r1
+        image: ghcr.io/damibegud/m-js05-feature-switches:d8d5fabec0e7de5fd40bb93e9b8eef13107927c0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 3205
+          name: http
+        envFrom:
+        - configMapRef:
+            name: ba-main-m-js05-r1-config
+        env:
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: ba-main-m-js05-r1-api
+              key: API_TOKEN
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /health/live
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
